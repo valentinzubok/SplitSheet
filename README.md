@@ -15,6 +15,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT" /></a>
 </p>
 
+**Demo run on chain.** `good-1`: 4 GEN paid as 2 / 1.2 / 0.8 GEN from the frozen page; `bad-1` (shares adding up to 90 %) proposed nothing and the funder took it back. Every transaction: [deploy record](STUDIO_DEV_DEPLOY.md).
+
 ---
 
 ## The trust problem

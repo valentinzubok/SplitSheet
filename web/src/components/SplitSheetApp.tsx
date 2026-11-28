@@ -167,7 +167,10 @@ function SheetCard({
       <div className="head">
         <span className="id">{s.sheet_id}</span>
         <span className="muted">
-          {STATUS[s.status] || s.status} {s.rounds_required > 1 && <Dots have={s.standing.confirmations} need={s.rounds_required} />}
+          {s.status === "final"
+            ? `list agreed · ${fmtGen(s.paid_out)} of ${fmtGen(s.funding)} GEN paid to payees`
+            : STATUS[s.status] || s.status}{" "}
+          {s.rounds_required > 1 && <Dots have={s.standing.confirmations} need={s.rounds_required} />}
         </span>
       </div>
       <p>
