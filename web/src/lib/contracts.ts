@@ -1,3 +1,4 @@
+import { once } from "./once";
 import { emptyUnlessTransport } from "./readError";
 import { chainAddress } from "./address";
 import { CONTRACT_ADDRESS } from "./config";
@@ -95,12 +96,14 @@ export async function getSchedule(id: string): Promise<Schedule | null> {
   return s.sheet_id ? s : null;
 }
 export async function getRound(id: string, n: number): Promise<RoundRecord | null> {
-  try {
-    const r = parseJson<RoundRecord>(await read("get_round", [id, n]), {} as RoundRecord);
-    return r.sheet_id ? r : null;
-  } catch (e) {
-    return emptyUnlessTransport(e, null);
-  }
+  return once(["round", id, n].join("#"), async () => {
+    try {
+      const r = parseJson<RoundRecord>(await read("get_round", [id, n]), {} as RoundRecord);
+      return r.sheet_id ? r : null;
+    } catch (e) {
+      return emptyUnlessTransport(e, null);
+    }
+  });
 }
 export async function getBooks(): Promise<Books | null> {
   return parseJson<Books | null>(await read("get_balance"), null);
