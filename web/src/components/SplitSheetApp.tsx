@@ -359,11 +359,16 @@ export function SplitSheetApp() {
   const fundingWei = toWei(fundingGen);
 
   const doOpen = () => {
-    const before = credit;
+    // Snapshot BEFORE the call: an id that already exists (even our own) cannot be opened again.
+    let before: Awaited<ReturnType<typeof getSheet>> = null;
+    let creditBefore = BigInt(0);
     void run(
       "open_sheet",
-      () => openSheet(acct, provider, { id: sid, title, url, instructions, unlockIn, settleWindow, rounds: roundsReq, interval, maxPayees, funding: fundingWei }, onStage),
-      async () => openOutcome(await getSheet(sid), acct, before, await getCredit(acct), BigInt(fundingWei || "0")),
+      async () => {
+        [before, creditBefore] = await Promise.all([getSheet(sid), getCredit(acct)]);
+        return openSheet(acct, provider, { id: sid, title, url, instructions, unlockIn, settleWindow, rounds: roundsReq, interval, maxPayees, funding: fundingWei }, onStage);
+      },
+      async () => openOutcome(before, await getSheet(sid), acct, creditBefore, await getCredit(acct), BigInt(fundingWei || "0")),
     );
   };
 

@@ -6,26 +6,26 @@ const GEN = BigInt(10) ** BigInt(18);
 
 describe("open_sheet", () => {
   it("reports success only when the sheet exists and is ours", () => {
-    const o = openOutcome({ funder: ME.toLowerCase(), funding: (BigInt(4) * GEN).toString() }, ME, BigInt(0), BigInt(0), BigInt(4) * GEN);
+    const o = openOutcome(null, { funder: ME.toLowerCase(), funding: (BigInt(4) * GEN).toString() }, ME, BigInt(0), BigInt(0), BigInt(4) * GEN);
     expect(o.verdict).toBe("done");
     expect(o.detail).toContain("4 GEN");
   });
   it("an accepted but refused sheet is reported as refused, with the credit", () => {
-    const o = openOutcome(null, ME, BigInt(0), BigInt(4) * GEN, BigInt(4) * GEN);
+    const o = openOutcome(null, null, ME, BigInt(0), BigInt(4) * GEN, BigInt(4) * GEN);
     expect(o.verdict).toBe("refused");
     expect(o.title).toContain("NOT opened");
     expect(o.credit).toBe((BigInt(4) * GEN).toString());
   });
   it("an id taken by someone else is not a success", () => {
-    const o = openOutcome({ funder: "0x0000000000000000000000000000000000000002", funding: "1" }, ME, BigInt(0), BigInt(0), GEN);
+    const o = openOutcome(null, { funder: "0x0000000000000000000000000000000000000002", funding: "1" }, ME, BigInt(0), BigInt(0), GEN);
     expect(o.verdict).toBe("refused");
     expect(o.detail).toContain("another account");
   });
   it("before finalization nothing is claimed", () => {
-    expect(openOutcome(null, ME, BigInt(0), BigInt(0), GEN).verdict).toBe("pending");
+    expect(openOutcome(null, null, ME, BigInt(0), BigInt(0), GEN).verdict).toBe("pending");
   });
   it("a credit that was already there is not mistaken for a new refusal", () => {
-    expect(openOutcome(null, ME, GEN, GEN, GEN).verdict).toBe("pending");
+    expect(openOutcome(null, null, ME, GEN, GEN, GEN).verdict).toBe("pending");
   });
 });
 
@@ -73,5 +73,20 @@ describe("withdraw_credit", () => {
   });
   it("nothing to withdraw is not success", () => {
     expect(creditOutcome(BigInt(0), BigInt(0)).verdict).toBe("pending");
+  });
+});
+
+describe("a second open of an id that is already yours", () => {
+  const mine = { funder: ME, funding: (BigInt(4) * GEN).toString() };
+  const sent = BigInt(4) * GEN;
+
+  it("is refused once the credit shows", () => {
+    const o = openOutcome(mine, mine, ME, BigInt(0), sent, sent);
+    expect(o.verdict).toBe("refused");
+    expect(o.credit).toBe(sent.toString());
+  });
+
+  it("is never a success, even before the credit is visible", () => {
+    expect(openOutcome(mine, mine, ME, BigInt(0), BigInt(0), sent).verdict).toBe("refused");
   });
 });

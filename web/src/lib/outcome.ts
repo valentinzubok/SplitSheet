@@ -25,35 +25,38 @@ const fmt = (wei: bigint) => {
 
 export type SheetSeen = { funder: string; funding: string } | null;
 
-/** After open_sheet: did a sheet with this id appear, written by this account? */
+/**
+ * After open_sheet. `before` is the sheet under this id read BEFORE the call, `after` the one read
+ * after it. A sheet that is there afterwards is not proof that this call opened it: the id may
+ * already have been taken, also by the same account, and then the contract refuses in its return
+ * value and books the whole amount sent as a credit.
+ */
 export function openOutcome(
-  sheet: SheetSeen,
+  before: SheetSeen,
+  after: SheetSeen,
   me: string,
   creditBefore: bigint,
   creditAfter: bigint,
   sent: bigint,
 ): Outcome {
-  if (sheet && sheet.funder.toLowerCase() === me.toLowerCase()) {
-    return {
-      verdict: "done",
-      title: "Sheet opened",
-      detail: `${fmt(BigInt(sheet.funding))} GEN is escrowed and the page is frozen on chain.`,
-    };
-  }
-  if (creditAfter - creditBefore >= sent && sent > BigInt(0)) {
+  const title = "The sheet was NOT opened";
+  const why = before ? "A sheet with this id already exists; the contract did not create a new one" : "The contract refused it";
+  if (sent > BigInt(0) && creditAfter - creditBefore >= sent) {
     return {
       verdict: "refused",
-      title: "The sheet was NOT opened",
-      detail: `The contract refused it and kept your ${fmt(sent)} GEN as a credit. Take it back with "take it back".`,
+      title,
+      detail: `${why}. Your ${fmt(sent)} GEN was booked as a credit, not escrowed. Take it back with "take it back".`,
       credit: (creditAfter - creditBefore).toString(),
     };
   }
-  if (sheet) {
-    return {
-      verdict: "refused",
-      title: "The sheet was NOT opened",
-      detail: "A sheet with this id already belongs to another account.",
-    };
+  if (before) {
+    return { verdict: "refused", title, detail: `${why}. The ${fmt(sent)} GEN you sent is booked as a credit; it shows here once the chain reflects it.` };
+  }
+  if (after && after.funder.toLowerCase() === me.toLowerCase()) {
+    return { verdict: "done", title: "Sheet opened", detail: `${fmt(BigInt(after.funding))} GEN is escrowed and the page is frozen on chain.` };
+  }
+  if (after) {
+    return { verdict: "refused", title, detail: "A sheet with this id already belongs to another account." };
   }
   return {
     verdict: "pending",

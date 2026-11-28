@@ -1,8 +1,8 @@
 import { createClient } from "genlayer-js";
 import { studioDevnet } from "genlayer-js/chains";
 import type { CalldataEncodable } from "genlayer-js/types";
-import { TransactionStatus } from "genlayer-js/types";
 import { EXPLORER_BASE, RPC_URL } from "./config";
+import { txFailure } from "./receipt";
 
 export type Address = `0x${string}`;
 
@@ -93,12 +93,16 @@ export async function writeAndWait(
     value,
     fees,
   });
-  await client.waitForTransactionReceipt({
+  const receipt = await client.waitForTransactionReceipt({
     hash,
-    status: TransactionStatus.ACCEPTED,
+    waitUntil: "decided",
+    fullTransaction: true,
     retries: 200,
     interval: 3000,
   });
+  // A refused call is "decided" too: say so instead of showing it as accepted.
+  const failure = txFailure(receipt);
+  if (failure) throw new Error(`${failure} (tx ${hash})`);
   onStage?.("accepted", hash);
   // Finalization is a separate, slower guarantee; the UI keeps showing "accepted" until
   // it lands, and a finalization that never arrives is reported rather than assumed.

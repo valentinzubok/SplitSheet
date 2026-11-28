@@ -1,3 +1,4 @@
+import { chainAddress } from "./address";
 import { CONTRACT_ADDRESS } from "./config";
 import { type Address, type TxStage, parseJson, readContract, writeAndWait } from "./genlayer";
 
@@ -112,7 +113,7 @@ export async function getRecentEvents(count = 10): Promise<EventRow[]> {
 }
 export async function getCredit(address: string): Promise<bigint> {
   try {
-    return BigInt((await read("get_credit", [address])) || "0");
+    return BigInt((await read("get_credit", [chainAddress(address)])) || "0");
   } catch {
     return BigInt(0);
   }
