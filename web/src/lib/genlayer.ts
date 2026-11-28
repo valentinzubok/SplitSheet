@@ -40,8 +40,9 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
       try {
         return await fn();
       } catch (e) {
-        if (attempt >= 4 || !isRateLimited(e)) throw e;
-        await sleep(1500 * (attempt + 1));
+        if (attempt >= 8 || !isRateLimited(e)) throw e;
+        // The limit is a one-minute window: wait long enough to get past it (about 90 s in all).
+        await sleep(Math.min(15000, 3000 * (attempt + 1)));
       }
     }
   }) as Promise<T>;

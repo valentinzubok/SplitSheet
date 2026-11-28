@@ -312,8 +312,9 @@ export function SplitSheetApp() {
         } else {
           setCredit(BigInt(0));
         }
+        setErr((previous) => (previous.startsWith("Read failed:") ? "" : previous));
       } catch (e) {
-        setErr(`Error: ${e instanceof Error ? e.message : "read failed"}`);
+        setErr(`Read failed: ${e instanceof Error ? e.message : "no answer"}. Studio Dev allows about 30 reads a minute; press refresh to try again.`);
       } finally {
         setLoading(false);
       }
@@ -585,7 +586,7 @@ export function SplitSheetApp() {
             {loading ? "reading…" : "refresh"}
           </button>
         </div>
-        {rows.length === 0 && !loading && <p className="muted">No sheets yet.</p>}
+        {rows.length === 0 && !loading && !err && <p className="muted">No sheets yet.</p>}
         {rows.map((s) => (
           <SheetCard
             key={s.sheet_id}

@@ -1,3 +1,4 @@
+import { emptyUnlessTransport } from "./readError";
 import { chainAddress } from "./address";
 import { CONTRACT_ADDRESS } from "./config";
 import { type Address, type TxStage, parseJson, readContract, writeAndWait } from "./genlayer";
@@ -81,8 +82,8 @@ export async function getSheet(id: string): Promise<Sheet | null> {
   try {
     const s = parseJson<Sheet>(await read("get_sheet", [id]), {} as Sheet);
     return s.sheet_id ? s : null;
-  } catch {
-    return null;
+  } catch (e) {
+    return emptyUnlessTransport(e, null);
   }
 }
 export async function getShares(id: string): Promise<ShareRow[]> {
@@ -97,8 +98,8 @@ export async function getRound(id: string, n: number): Promise<RoundRecord | nul
   try {
     const r = parseJson<RoundRecord>(await read("get_round", [id, n]), {} as RoundRecord);
     return r.sheet_id ? r : null;
-  } catch {
-    return null;
+  } catch (e) {
+    return emptyUnlessTransport(e, null);
   }
 }
 export async function getBooks(): Promise<Books | null> {
@@ -114,8 +115,8 @@ export async function getRecentEvents(count = 10): Promise<EventRow[]> {
 export async function getCredit(address: string): Promise<bigint> {
   try {
     return BigInt((await read("get_credit", [chainAddress(address)])) || "0");
-  } catch {
-    return BigInt(0);
+  } catch (e) {
+    return emptyUnlessTransport(e, BigInt(0));
   }
 }
 
