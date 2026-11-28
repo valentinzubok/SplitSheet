@@ -490,6 +490,20 @@ export function SplitSheetApp() {
         <Flow />
       </section>
 
+      {/* Static on purpose: readable at once, whatever the RPC limit does. Amounts are from the deploy record. */}
+      <section className="card" aria-label="Demo run">
+        <h2>Demo run, recorded on chain</h2>
+        <p>
+          <code>good-1</code>: 4 GEN split as 2, 1.2 and 0.8 GEN from the frozen page.
+        </p>
+        <p>
+          <code>bad-1</code>: the shares added up to 90%: nothing was proposed and the funder took the 2 GEN back.
+        </p>
+        <p className="muted">
+          Every transaction: <a href={`${GITHUB}/blob/main/STUDIO_DEV_DEPLOY.md`}>deploy record</a> · the same records are read live below.
+        </p>
+      </section>
+
       <section className="card" style={{ marginTop: "1rem" }}>
         <h2>Before you rely on a sheet: what is fixed, and what you trust</h2>
         <ul className="decide">
