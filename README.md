@@ -63,6 +63,12 @@ list_sheets(offset, limit) / get_events(offset, limit)   paged, no global cap
 **What you still trust:** that the page says what you were promised. The funder chooses it. Read
 the frozen text in the console before the money is touched; it is exactly what will be read.
 
+**Known limits of this deployment** (changing them needs a new contract):
+
+- **The page you see now may differ from what validators saw.** Read the frozen text (`get_sheet`), not the live
+  page.
+- The fencing and flagging of instruction-like text are covered by unit tests; no injection page was run against live validators.
+
 ## Live
 
 | | |
@@ -93,7 +99,7 @@ a refused sheet is shown as "NOT opened" with the credit and a button to take it
 
 ```bash
 cd web && npm install
-npm test        # 15 tests
+npm test        # 27 tests
 npm run dev     # http://localhost:3021
 ```
 
