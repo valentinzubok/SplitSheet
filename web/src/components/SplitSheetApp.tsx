@@ -343,13 +343,17 @@ export function SplitSheetApp() {
     setErr("");
     setOutcome(null);
     setStage("");
+    let sent = false;
     try {
       const hash = await fn();
       if (hash) setTx(hash);
+      sent = !!hash;
       if (check) setOutcome(await check());
       await refresh();
     } catch (e) {
-      setErr(`Error: ${e instanceof Error ? e.message : String(e)}`);
+      const message = e instanceof Error ? e.message : String(e);
+      // The transaction went through and only reading its effect failed: resending would repeat it.
+      setErr(sent ? `The transaction was accepted, but reading its result failed (${message}). Do not send it again: press refresh.` : `Error: ${message}`);
     } finally {
       setBusy("");
     }

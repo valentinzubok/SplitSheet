@@ -2,6 +2,7 @@ import { createClient } from "genlayer-js";
 import { studioDevnet } from "genlayer-js/chains";
 import type { CalldataEncodable } from "genlayer-js/types";
 import { EXPLORER_BASE, RPC_URL } from "./config";
+import { isTransportError } from "./readError";
 import { txFailure } from "./receipt";
 
 export type Address = `0x${string}`;
@@ -40,7 +41,8 @@ function enqueue<T>(fn: () => Promise<T>): Promise<T> {
       try {
         return await fn();
       } catch (e) {
-        if (attempt >= 8 || !isRateLimited(e)) throw e;
+        // A one-off gateway or network error is retried a few times; the rate limit, for the whole window.
+        if (attempt >= (isRateLimited(e) ? 8 : 3) || !(isRateLimited(e) || isTransportError(e))) throw e;
         // The limit is a one-minute window: wait long enough to get past it (about 90 s in all).
         await sleep(Math.min(15000, 3000 * (attempt + 1)));
       }
@@ -94,14 +96,20 @@ export async function writeAndWait(
     value,
     fees,
   });
-  const receipt = await client.waitForTransactionReceipt({
-    hash,
-    waitUntil: "decided",
-    fullTransaction: true,
-    // Polls the RPC directly, outside the read queue: keep well under ~30 requests/minute.
-    retries: 100,
-    interval: 6000,
-  });
+  let receipt: unknown;
+  try {
+    receipt = await client.waitForTransactionReceipt({
+      hash,
+      waitUntil: "decided",
+      fullTransaction: true,
+      // Polls the RPC directly, outside the read queue: keep well under ~30 requests/minute.
+      retries: 100,
+      interval: 6000,
+    });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    throw new Error(`The transaction was sent (tx ${hash}) but its result could not be read: ${message}. Check it in the explorer before sending it again.`);
+  }
   // A refused call is "decided" too: say so instead of showing it as accepted.
   const failure = txFailure(receipt);
   if (failure) throw new Error(`${failure} (tx ${hash})`);
