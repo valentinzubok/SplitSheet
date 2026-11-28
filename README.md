@@ -124,7 +124,7 @@ npm run dev     # http://localhost:3021
 
 ```bash
 pip install -r requirements-dev.txt
-python3 -m pytest -q      # 75 tests
+python3 -m pytest -q      # 77 tests
 ```
 
 [`tests/test_splitsheet.py`](tests/test_splitsheet.py): the list check (13 unacceptable lists, a made-up

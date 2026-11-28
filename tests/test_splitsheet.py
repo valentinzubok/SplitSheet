@@ -4,6 +4,7 @@ Grouped by what a reviewer asks: the list check, evidence on chain, the deadline
 claims and refunds, registry capacity, refused payable calls, books that balance.
 """
 
+import hashlib
 import json
 import pathlib
 import random
@@ -711,3 +712,29 @@ def test_the_books_balance_through_a_random_run(env):
     except mod.gl.vm.UserError:
         pass
     assert books(gl, c)
+
+
+# Non-Latin text: the caps count characters (not bytes) and the stored hash is sha-256 of utf-8.
+def wide(n):
+    """Exactly n characters of Cyrillic and emoji, with nothing a normaliser would collapse."""
+    return ("Отчёт🙂" * (n // 6 + 1))[:n]
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def test_unicode_page_at_the_cap_is_counted_in_characters(env):
+    mod, gl, c = env
+    page = PAGE + " " + wide(3000 - len(PAGE) - 1)
+    gl.pages = {URL: page}
+    open_s(gl, c)
+    frozen = sheet(c)["page"]
+    assert frozen["total_chars"] == 3000 and frozen["content_hash"] == sha(frozen["text"])
+
+
+def test_unicode_page_one_character_over_the_cap_is_refused_and_credited(env):
+    mod, gl, c = env
+    gl.pages = {URL: PAGE + " " + wide(3000 - len(PAGE))}
+    out = open_s(gl, c, value=4 * GEN)
+    assert out["opened"] is False and int(c.get_credit(FUNDER)) == 4 * GEN
