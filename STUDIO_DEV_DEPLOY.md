@@ -24,7 +24,7 @@ CI runs the same comparison on every push (`scripts/verify_deployment.py`).
 
 On 2026-11-16 Studio Dev moved to GenVM v0.4 and stopped answering reads for contracts on the earlier runner
 (`invalid_contract runner malformed`). This is the same contract source, redeployed with the current runner from the
-[official runners page](https://sdk.genlayer.com/main/executors/v0.4/python-sdk/available-runners.html):
+[official runners page](https://sdk.genlayer.com/main/executor/v0.4.0-rc1/python-sdk/available-runners.html):
 `py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0` (the `# v0.3.0` header line is unchanged and
 accepted). The earlier deployment `0x7D4d47a34f29409617bd08dAc7818eE22fFC349E` is no longer readable.
 
