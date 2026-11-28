@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { toWei } from "@/lib/amount";
 import { registryPages } from "@/lib/registry";
 import { CHAIN_ID, CONTRACT_ADDRESS, DEMO_INSTRUCTIONS, DEMO_SHEET, EXPLORER, GITHUB, txUrl } from "@/lib/config";
 import {
@@ -46,13 +47,6 @@ const fmtGen = (wei: string | number | undefined) => {
   const whole = v / BigInt(10 ** 18);
   const frac = (v % BigInt(10 ** 18)).toString().padStart(18, "0").replace(/0+$/, "");
   return frac ? `${whole}.${frac.slice(0, 6)}` : `${whole}`;
-};
-
-/** GEN typed by a person as wei, or "" when it is not a number. */
-const toWei = (text: string) => {
-  const m = /^(\d+)(?:\.(\d{1,18}))?$/.exec(text.trim());
-  if (!m) return "";
-  return (BigInt(m[1]) * BigInt(10 ** 18) + BigInt((m[2] || "").padEnd(18, "0") || "0")).toString();
 };
 
 const STATUS: Record<string, string> = {
@@ -465,8 +459,15 @@ export function SplitSheetApp() {
                 className="ghost tiny"
                 disabled={!!busy}
                 onClick={() => {
-                  const before = credit;
-                  void run("withdraw_credit", () => withdrawCredit(acct, provider, onStage), async () => creditOutcome(before, await getCredit(acct)));
+                  let before = BigInt(0);
+                  void run(
+                    "withdraw_credit",
+                    async () => {
+                      before = await getCredit(acct);
+                      return withdrawCredit(acct, provider, onStage);
+                    },
+                    async () => creditOutcome(before, await getCredit(acct)),
+                  );
                 }}
               >
                 take it back
@@ -537,37 +538,37 @@ export function SplitSheetApp() {
         <section className="card">
           <h2>Open a sheet</h2>
           <label htmlFor="sid">Sheet id</label>
-          <input id="sid" value={sid} onChange={(e) => setSid(e.target.value)} />
+          <input id="sid" maxLength={64} value={sid} onChange={(e) => setSid(e.target.value)} />
           <label htmlFor="title">Title</label>
-          <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input id="title" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
           <label htmlFor="url">Page with the split (https, at most 3000 characters)</label>
-          <input id="url" value={url} onChange={(e) => setUrl(e.target.value)} />
+          <input id="url" maxLength={2048} value={url} onChange={(e) => setUrl(e.target.value)} />
           <label htmlFor="how">How to read the page</label>
-          <textarea id="how" rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
+          <textarea id="how" maxLength={400} rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)} />
           <div className="grid2">
             <div>
               <label htmlFor="funding">Funding (GEN, at least 1)</label>
-              <input id="funding" value={fundingGen} onChange={(e) => setFundingGen(e.target.value)} />
+              <input id="funding" inputMode="decimal" value={fundingGen} onChange={(e) => setFundingGen(e.target.value)} />
             </div>
             <div>
               <label htmlFor="maxp">Most payees (1–20)</label>
-              <input id="maxp" value={maxPayees} onChange={(e) => setMaxPayees(e.target.value)} />
+              <input id="maxp" inputMode="numeric" value={maxPayees} onChange={(e) => setMaxPayees(e.target.value)} />
             </div>
             <div>
               <label htmlFor="unlock">Unlocks in (s)</label>
-              <input id="unlock" value={unlockIn} onChange={(e) => setUnlockIn(e.target.value)} />
+              <input id="unlock" inputMode="numeric" value={unlockIn} onChange={(e) => setUnlockIn(e.target.value)} />
             </div>
             <div>
               <label htmlFor="win">Settlement window (s)</label>
-              <input id="win" value={settleWindow} onChange={(e) => setSettleWindow(e.target.value)} />
+              <input id="win" inputMode="numeric" value={settleWindow} onChange={(e) => setSettleWindow(e.target.value)} />
             </div>
             <div>
               <label htmlFor="interval">Interval between rounds (s)</label>
-              <input id="interval" value={interval} onChange={(e) => setIntervalSeconds(e.target.value)} />
+              <input id="interval" inputMode="numeric" value={interval} onChange={(e) => setIntervalSeconds(e.target.value)} />
             </div>
             <div>
               <label htmlFor="rounds">Agreeing rounds (1–3)</label>
-              <input id="rounds" value={roundsReq} onChange={(e) => setRoundsReq(e.target.value)} />
+              <input id="rounds" inputMode="numeric" value={roundsReq} onChange={(e) => setRoundsReq(e.target.value)} />
             </div>
           </div>
           <button disabled={disabled || !sid || !title || !url || fundingWei === ""} onClick={doOpen}>
