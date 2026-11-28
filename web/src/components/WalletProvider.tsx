@@ -11,6 +11,7 @@ import {
 } from "react";
 import { CHAIN_ID, EXPLORER_BASE, RPC_URL } from "@/lib/config";
 import type { Address } from "@/lib/genlayer";
+import { connectErrorText, wrongChainText } from "@/lib/walletText";
 
 type EthereumProvider = {
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
@@ -87,8 +88,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
       if (accounts[0]) await bind(eth, accounts[0]);
     } catch (e) {
-      const message = (e as { message?: string })?.message;
-      setError(`MetaMask did not connect: ${message || "the request was rejected or is already open"}`);
+      setError(connectErrorText(e));
     }
   }, [bind]);
 
@@ -114,8 +114,17 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       if (list[0]) void bind(eth, list[0]);
       else disconnect();
     };
+    const onChain = (chain: unknown) => {
+      const warning = wrongChainText(chain, CHAIN_ID);
+      setReady(!warning);
+      setError(warning);
+    };
     eth.on?.("accountsChanged", onAccounts);
-    return () => eth.removeListener?.("accountsChanged", onAccounts);
+    eth.on?.("chainChanged", onChain);
+    return () => {
+      eth.removeListener?.("accountsChanged", onAccounts);
+      eth.removeListener?.("chainChanged", onChain);
+    };
   }, [bind, disconnect]);
 
   const value = useMemo(

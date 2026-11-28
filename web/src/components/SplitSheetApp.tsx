@@ -122,7 +122,7 @@ function RoundView({ r }: { r: RoundRecord }) {
       <span className="muted">
         ({r.outcome}
         {r.reason ? ` · ${REASON[r.reason] || r.reason}` : ""}) · {r.at_text} · page sha-256 {r.page_hash.slice(0, 12)}…{" "}
-        <button className="ghost tiny" onClick={() => setOpen(!open)}>
+        <button className="ghost tiny" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "hide the list" : "show the list this round read"}
         </button>
       </span>
@@ -191,7 +191,7 @@ function SheetCard({
       </p>
       <p className="hashline">reading instructions: {s.instructions}</p>
       <p>
-        <button className="ghost tiny" onClick={() => setShowPage(!showPage)}>
+        <button className="ghost tiny" aria-expanded={showPage} onClick={() => setShowPage(!showPage)}>
           {showPage ? "hide the frozen page" : `show the frozen page (${s.page.total_chars} chars, sha-256 ${s.page.content_hash.slice(0, 12)}…)`}
         </button>
       </p>
