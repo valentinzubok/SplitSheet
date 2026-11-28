@@ -97,8 +97,9 @@ export async function writeAndWait(
     hash,
     waitUntil: "decided",
     fullTransaction: true,
-    retries: 200,
-    interval: 3000,
+    // Polls the RPC directly, outside the read queue: keep well under ~30 requests/minute.
+    retries: 100,
+    interval: 6000,
   });
   // A refused call is "decided" too: say so instead of showing it as accepted.
   const failure = txFailure(receipt);
@@ -113,7 +114,7 @@ export async function writeAndWait(
 }
 
 /** Poll the transaction until the chain reports FINALIZED. Returns false on timeout. */
-export async function waitForFinalized(hash: string, attempts = 80): Promise<boolean> {
+export async function waitForFinalized(hash: string, attempts = 40): Promise<boolean> {
   for (let i = 0; i < attempts; i += 1) {
     try {
       const tx = await rpcOnce<{ status?: string }>("eth_getTransactionByHash", [hash]);
@@ -121,7 +122,7 @@ export async function waitForFinalized(hash: string, attempts = 80): Promise<boo
     } catch {
       // transient RPC failure: keep polling
     }
-    await sleep(4000);
+    await sleep(8000);
   }
   return false;
 }

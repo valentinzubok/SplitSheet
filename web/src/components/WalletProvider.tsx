@@ -83,8 +83,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       return;
     }
     setError("");
-    const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
-    if (accounts[0]) await bind(eth, accounts[0]);
+    try {
+      const accounts = (await eth.request({ method: "eth_requestAccounts" })) as string[];
+      if (accounts[0]) await bind(eth, accounts[0]);
+    } catch (e) {
+      const message = (e as { message?: string })?.message;
+      setError(`MetaMask did not connect: ${message || "the request was rejected or is already open"}`);
+    }
   }, [bind]);
 
   const disconnect = useCallback(() => {

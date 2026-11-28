@@ -469,12 +469,12 @@ export function SplitSheetApp() {
             </p>
           )}
           {outcome && (
-            <p className={outcome.verdict === "done" ? "okmsg" : "msg"}>
+            <p className={outcome.verdict === "done" ? "okmsg" : "msg"} role="status">
               <strong>{outcome.title}.</strong> {outcome.detail}
             </p>
           )}
-          {walletError && <p className="msg">{walletError}</p>}
-          {err && <p className="msg">{err}</p>}
+          {walletError && <p className="msg" role="alert">{walletError}</p>}
+          {err && <p className="msg" role="alert">{err}</p>}
           {tx && (
             <p className="tx muted">
               last tx <a href={txUrl(tx)}>{short(tx, 14)}</a>{" "}
