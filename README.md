@@ -118,7 +118,7 @@ a refused sheet is shown as "NOT opened" with the credit and a button to take it
 
 ```bash
 cd web && npm install
-npm test        # 29 tests
+npm test        # 33 tests
 npm run dev     # http://localhost:3021
 ```
 
