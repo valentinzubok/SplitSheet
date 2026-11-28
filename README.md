@@ -56,7 +56,7 @@ list_sheets(offset, limit) / get_events(offset, limit)   paged, no global cap
 | Can the funder change the list, the schedule or take the money back? | No setters, no owner. The funder can only take the escrow back from a **void** sheet (nobody agreed before the deadline). |
 | Can transaction order choose between a payout and a refund? | No. `split` works only before the deadline and `expire` only at or after it; `get_schedule` never offers both. |
 | What if the page is instruction-bait? | Page and reading instructions are fenced as untrusted data, instruction-like phrasing is flagged and stored with every round. Even a followed instruction cannot pay an address that is not on the page or break the 100% rule. |
-| What is lost if validators cannot read a clear list? | Nothing. An `unclear` or `invalid` round is stored as evidence and the sheet can still reach the deadline and be voided. |
+| What is lost if validators cannot read a clear list? | No money is lost, but nobody on the list is paid unless a later round agrees: at the deadline the sheet is void and the funder takes the pot back. Every `unclear` or `invalid` round is stored as evidence. |
 | Can the registry fill up? | No cap. Sheets, rounds and events live in `TreeMap`s with a `DynArray` index; a sheet costs at least 1 GEN; lists are paged. |
 | A refused call that swallows money? | Payable calls never raise once value is attached: what cannot be escrowed becomes a credit and `withdraw_credit` pays it back. |
 
@@ -99,7 +99,7 @@ a refused sheet is shown as "NOT opened" with the credit and a button to take it
 
 ```bash
 cd web && npm install
-npm test        # 27 tests
+npm test        # 29 tests
 npm run dev     # http://localhost:3021
 ```
 
