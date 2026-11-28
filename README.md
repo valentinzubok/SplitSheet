@@ -58,16 +58,33 @@ list_sheets(offset, limit) / get_events(offset, limit)   paged, no global cap
 | What if the page is instruction-bait? | Page and reading instructions are fenced as untrusted data, instruction-like phrasing is flagged and stored with every round. Even a followed instruction cannot pay an address that is not on the page or break the 100% rule. |
 | What is lost if validators cannot read a clear list? | No money is lost, but nobody on the list is paid unless a later round agrees: at the deadline the sheet is void and the funder takes the pot back. Every `unclear` or `invalid` round is stored as evidence. |
 | Can the registry fill up? | No cap. Sheets, rounds and events live in `TreeMap`s with a `DynArray` index; a sheet costs at least 1 GEN; lists are paged. |
-| A refused call that swallows money? | Payable calls never raise once value is attached: what cannot be escrowed becomes a credit and `withdraw_credit` pays it back. |
+| A refused call that swallows money? | The contract never raises once value is attached: what cannot be escrowed becomes a credit and `withdraw_credit` pays it back. The one case code cannot catch is validators not agreeing on the page read (see the limits below). |
 
 **What you still trust:** that the page says what you were promised. The funder chooses it. Read
 the frozen text in the console before the money is touched; it is exactly what will be read.
 
 **Known limits of this deployment** (changing them needs a new contract):
 
+- **`open_sheet` reads the page inside the payable call.** If validators cannot agree on the read, the call
+  can revert with the value attached; this was not reproduced on chain. Use a static page that every node reads
+  the same way, and start with an amount you can afford to test with.
 - **The page you see now may differ from what validators saw.** Read the frozen text (`get_sheet`), not the live
   page.
 - The fencing and flagging of instruction-like text are covered by unit tests; no injection page was run against live validators.
+
+## If nobody decides in time
+
+Every stage has a fixed deadline and a fixed default. A default favours one side; it is a rule, not a verdict.
+
+| If | Then | Who gets the money |
+|---|---|---|
+| validators agree on no list by the deadline | `expire`: VOID | the funder (`withdraw_funder`) |
+| the list is final and a payee does not claim | the share stays | the payee; anyone may call `claim` for them |
+
+Nothing happens by itself: after a deadline somebody has to send the call that closes the stage.
+
+**Ids are case-sensitive**, and the check also lets through a few non-ASCII lookalikes (for example the Kelvin sign
+for `k`): identify a sheet by its funder as well as by its id.
 
 ## Live
 
