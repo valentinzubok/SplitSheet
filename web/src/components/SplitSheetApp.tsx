@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { registryPages } from "@/lib/registry";
 import { CHAIN_ID, CONTRACT_ADDRESS, DEMO_INSTRUCTIONS, DEMO_SHEET, EXPLORER, GITHUB, txUrl } from "@/lib/config";
 import {
   PAGE_SIZE,
@@ -282,9 +283,8 @@ export function SplitSheetApp() {
     const first = await listSheets(0, 1);
     const n = first.total;
     setTotal(n);
-    const start = Math.max(0, n - count);
-    const page = await listSheets(start, Math.min(count, n));
-    const ids = page.items.map((x) => x[0]).reverse();
+    const pages = await Promise.all(registryPages(n, count).map((p) => listSheets(p.start, p.limit)));
+    const ids = pages.flatMap((page) => page.items.map((x) => x[0])).reverse();
     const sheets = (await Promise.all(ids.map((id) => getSheet(id)))).filter(Boolean) as Sheet[];
     setRows(sheets);
     setLoaded(ids.length);
